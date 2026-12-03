@@ -58,6 +58,38 @@ jobs:
           path: dist/cliproxyapi-copilot_${{ needs.validate.outputs.version }}_linux_amd64.zip
           if-no-files-found: error
 
+  build-linux-arm64:
+    needs: validate
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Run tests
+        run: |
+          docker run --rm \
+            --user "$(id -u):$(id -g)" \
+            -e HOME=/src/.cache/home \
+            -e GOCACHE=/src/.cache/go-build \
+            -e GOMODCACHE=/src/.cache/go-mod \
+            -v "$PWD:/src" \
+            -w /src \
+            golang:1.26-bookworm \
+            go test ./...
+
+      - name: Build marketplace package
+        run: make package LINUX_ARCH=arm64 VERSION=${{ needs.validate.outputs.version }}
+
+      - name: Load-test the packaged library
+        run: python3 scripts/smoke-load.py dist/cliproxyapi-copilot_${{ needs.validate.outputs.version }}_linux_arm64.zip cliproxyapi-copilot.so
+
+      - name: Upload release package
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-linux-arm64
+          path: dist/cliproxyapi-copilot_${{ needs.validate.outputs.version }}_linux_arm64.zip
+          if-no-files-found: error
+
   build-darwin-arm64:
     needs: validate
     runs-on: macos-15
@@ -92,7 +124,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    needs: [validate, build-linux-amd64, build-darwin-arm64]
+    needs: [validate, build-linux-amd64, build-linux-arm64, build-darwin-arm64]
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -117,6 +149,7 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" \
             dist/packages/cliproxyapi-copilot_${{ needs.validate.outputs.version }}_linux_amd64.zip \
+            dist/packages/cliproxyapi-copilot_${{ needs.validate.outputs.version }}_linux_arm64.zip \
             dist/packages/cliproxyapi-copilot_${{ needs.validate.outputs.version }}_darwin_arm64.zip \
             dist/checksums.txt \
             --verify-tag \
