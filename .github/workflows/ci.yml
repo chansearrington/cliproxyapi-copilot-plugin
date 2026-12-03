@@ -44,6 +44,27 @@ jobs:
             dist/checksums.txt
           if-no-files-found: error
 
+  package-linux-arm64:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build and package production plugin
+        run: make package LINUX_ARCH=arm64 VERSION=0.0.0
+
+      - name: Load-test the packaged library
+        run: python3 scripts/smoke-load.py dist/cliproxyapi-copilot_0.0.0_linux_arm64.zip cliproxyapi-copilot.so
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: cliproxyapi-copilot-linux-arm64
+          path: |
+            dist/cliproxyapi-copilot_0.0.0_linux_arm64.zip
+            dist/checksums.txt
+          if-no-files-found: error
+
   package-darwin-arm64:
     runs-on: macos-15
     steps:
