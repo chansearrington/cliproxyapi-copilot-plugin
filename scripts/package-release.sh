@@ -7,7 +7,7 @@ GOARCH=${3:-amd64}
 PLUGIN_ID="cliproxyapi-copilot"
 
 case "$GOOS/$GOARCH" in
-  linux/amd64) EXTENSION="so" ;;
+  linux/amd64 | linux/arm64) EXTENSION="so" ;;
   darwin/arm64) EXTENSION="dylib" ;;
   *)
     printf 'error: unsupported release platform: %s/%s\n' "$GOOS" "$GOARCH" >&2

@@ -5,9 +5,13 @@ This is Chanse Arrington's fork of
 used by the agent-os fleet, where CLIProxyAPI Home distributes it to macOS arm64 CPA nodes.
 
 - `main` mirrors upstream; never commit here. Fleet changes live on `fleet`.
-- Releases (`v0.3.4` onward) are tagged from `fleet` and publish two assets:
-  `linux_amd64` (loaded inside Home on the Ark) and `darwin_arm64` (loaded by the nodes),
-  plus `checksums.txt`. The macOS library is built on a GitHub `macos-15` runner, because a cgo
+- Releases (`v0.3.4` onward) are tagged from `fleet` and publish three assets:
+  `linux_amd64` (loaded inside Home on the Ark), `darwin_arm64` (the Mac nodes) and
+  `linux_arm64` (the Linux node Hyper's RTX, from the next release on), plus `checksums.txt`.
+  A CPA node whose platform has no asset in Home's plugin manifest exits at startup, so every
+  release must keep all three. v0.3.7's `linux_arm64` zip was built natively on the RTX on
+  2026-12-03 (`make package LINUX_ARCH=arm64 VERSION=0.3.7`, sha256 `5e6e680c…e57487`) and
+  added to the existing release; its `checksums.txt` was not rewritten. The macOS library is built on a GitHub `macos-15` runner, because a cgo
   shared library cannot be cross-compiled from Linux.
 
 Patches carried on `fleet`, one commit each, offered upstream where general:
